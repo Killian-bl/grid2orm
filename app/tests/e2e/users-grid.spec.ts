@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+//test pour AG Grid
+
 test("AG Grid s'affiche correctement sur /users", async ({ page }) => {
 
     await page.goto("http://localhost:5173/users");

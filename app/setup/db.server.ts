@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma-app/client';
+import { PrismaClient } from '@prisma/client';
 
 declare global {
   var __db__: PrismaClient | undefined;

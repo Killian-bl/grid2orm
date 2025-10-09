@@ -1,37 +1,36 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { PrismaClient } from "@prisma-app/client";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 describe("Prisma - User model", () => {
     beforeAll(async () => {
-        await prisma.user.deleteMany();
+        await prisma.$connect();
+        await prisma.user.deleteMany(); 
     });
 
     afterAll(async () => {
+        await prisma.user.deleteMany();
         await prisma.$disconnect();
     });
 
-    it("crée un utilisateur avec succès", async () => {
+    it("crée un utilisateur", async () => {
         const user = await prisma.user.create({
             data: {
                 age: 25,
-                password: "secret123",
+                password: "test123",
             },
         });
 
         expect(user).toHaveProperty("id");
         expect(user.age).toBe(25);
-        expect(user.password).toBe("secret123");
+        expect(user.password).toBe("test123");
     });
 
-    it("récupère un utilisateur existant", async () => {
-        const existing = await prisma.user.findFirst({
-            where: { age: 25 },
-        });
-
+    it("lit un utilisateur existant", async () => {
+        const existing = await prisma.user.findFirst();
         expect(existing).not.toBeNull();
-        expect(existing?.password).toBe("secret123");
+        expect(existing?.age).toBe(25);
     });
 
     it("met à jour un utilisateur", async () => {
@@ -46,11 +45,14 @@ describe("Prisma - User model", () => {
 
     it("supprime un utilisateur", async () => {
         const user = await prisma.user.findFirst();
-        await prisma.user.delete({
+        const deleted = await prisma.user.delete({
             where: { id: user!.id },
         });
 
-        const check = await prisma.user.findUnique({ where: { id: user!.id } });
+        const check = await prisma.user.findUnique({
+            where: { id: deleted.id },
+        });
+
         expect(check).toBeNull();
     });
 });
